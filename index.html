@@ -80,20 +80,16 @@ th{background:transparent;text-transform:uppercase;letter-spacing:.05em;font-siz
 .bar label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .bar select{min-width:130px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--tx)}
 .c,.kpi,.g{scroll-margin-top:64px}
-.pk{max-height:260px;overflow:auto;border:1px solid var(--bd);border-radius:8px;margin:8px 0}
-.pk label{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--bd);cursor:pointer;font-size:13px}
-.pk label:last-child{border-bottom:0}.pk small{color:var(--mut);display:block}
-.ro{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0}.ro label{display:flex;gap:6px;align-items:center}
 @media print{.np{display:none!important}body{background:#fff;color:#000}.c{break-inside:avoid}}
 </style>
 </head>
 <body>
 <div class="w">
  <div class="top hd">
-  <div><h1>Dashboard Komitmen Karyawan</h1><div class="sub" id="sub"></div></div>
+  <div><h1>Dashboard Komitmen Karyawan</h1><div class="sub" id="sub"></div><div class="sub" id="sync"></div></div>
   <div class="np">
-   <button class="p" id="bPdf">Cetak / Unduh PDF</button>
-   <button id="bImp">Impor Data</button>
+   <button class="p" id="bPdf">Unduh Laporan PDF</button>
+   <button id="bSync">Sinkronkan</button> <button id="bImp">Impor Data</button>
   </div>
  </div>
  <div class="c np bar"><label>Tahun<select id="sY"></select></label><label>Bulan<select id="sD"></select></label><label>Karyawan<select id="sK"></select></label><label>Jenis Komitmen<select id="sJ"></select></label><label>Urutkan<select id="sO"><option value="baru">Terbaru</option><option value="lama">Terlama</option><option value="nama">Nama A–Z</option><option value="tenggat">Tenggat terdekat</option></select></label><button id="bRst">Reset</button></div>
@@ -108,16 +104,10 @@ th{background:transparent;text-transform:uppercase;letter-spacing:.05em;font-siz
    <input id="q" placeholder="Cari nama, jabatan, kendala…" style="flex:1;min-width:180px">
    
   </div>
-  <div class="tw"><table><thead><tr><th>No</th><th>Tanggal</th><th>Nama / NIK</th><th>Jabatan</th><th>Dept</th><th>Jenis Komitmen</th><th>Target</th><th>Tenggat</th><th class="np"></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="tw"><table><thead><tr><th>No</th><th>Tanggal</th><th>Nama / NIK</th><th>Jabatan</th><th>Dept</th><th>Jenis Komitmen</th><th>Target</th><th>Tenggat</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="d" id="dt"></div>
+  <div class="m np">Klik baris karyawan untuk melihat rincian dan mengunduh surat pernyataan PDF.</div>
   <div class="m" id="msg"></div>
- </div>
- <div class="c np" id="pick" style="display:none;margin-top:10px">
-  <h2>Pilih data yang akan diunduh</h2>
-  <div class="f" style="margin:0"><button id="pAll">Pilih semua</button><button id="pNone">Kosongkan</button><button id="pFil">Sesuai filter</button></div>
-  <div class="pk" id="pl"></div>
-  <div class="ro"><label><input type="radio" name="fmt" value="lap" checked> Laporan ringkas (tabel)</label><label><input type="radio" name="fmt" value="srt"> Surat pernyataan (1 halaman per karyawan)</label></div>
-  <div><button class="p" id="pGo">Unduh PDF</button> <button id="pX">Batal</button> <span class="m" id="pc"></span></div>
  </div>
  <div class="c np" id="imp" style="display:none;margin-top:10px">
   <h2>Impor dari Google Sheets</h2>
@@ -165,14 +155,14 @@ function render(){filt();
  view.forEach((r,i)=>{const tr=el("tr",null,"r");
   [i+1,fd(r.waktu.split(" ")[0]),r.nama,r.jabatan,r.dept].forEach(v=>tr.append(el("td",v)));
   const tj=el("td");tj.append(el("span",r.jenis,"tag"));tr.append(tj,el("td",r.target),el("td",fd(r.tenggat)));
-  const ta=el("td",null,"np"),b=el("button","Surat PDF");b.onclick=e=>{e.stopPropagation();letter(r)};ta.append(b);tr.append(ta);
+  
   tr.onclick=()=>detail(r);tb.append(tr)});
- if(!view.length){const tr=el("tr"),td=el("td","Tidak ada data yang cocok");td.colSpan=9;tr.append(td);tb.append(tr)}
+ if(!view.length){const tr=el("tr"),td=el("td","Tidak ada data yang cocok");td.colSpan=8;tr.append(td);tb.append(tr)}
  $("dt").style.display="none"}
 function st(s){const d=pd(s);if(!d)return "-";const t=new Date();t.setHours(0,0,0,0);const n=Math.round((d-t)/864e5);return n<0?"Lewat tenggat "+(-n)+" hari":n===0?"Jatuh tempo hari ini":"Tersisa "+n+" hari lagi"}
 function detail(r){const d=$("dt");d.replaceChildren(el("b",r.nama+" — "+r.jabatan));const dl=el("dl");
  [["Jenis komitmen",r.jenis],["Kondisi / pencapaian",r.kondisi],["Kendala",r.kendala],["Langkah perbaikan",r.langkah],["Target",r.target],["Tenggat",fd(r.tenggat)],["Status tenggat",st(r.tenggat)]].forEach(([a,b])=>dl.append(el("dt",a),el("dd",b||"-")));
- d.append(dl);d.style.display="block"}
+ const b=el("button","Unduh Surat Pernyataan (PDF)","p np");b.onclick=()=>letter(r);d.append(dl,b);d.style.display="block";d.scrollIntoView({behavior:"smooth",block:"nearest"})}
 function mk(r){const d=pd(r.waktu);return d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"):""}
 function ml(k){return BL[+k.slice(5)]+" "+k.slice(0,4)}
 function mbars(){const m={};view.forEach(r=>{const k=mk(r);if(k)m[k]=(m[k]||0)+1});donut($("chD"),Object.keys(m).sort().map(k=>[ml(k),m[k]]))}
@@ -198,7 +188,6 @@ function drawLetter(d,r){d.setFont("helvetica","bold").setFontSize(15);d.text("S
  y+=28;d.setFont("helvetica","bold");d.text(r.nama,55,y,{align:"center"});d.text("(............................)",145,y,{align:"center"});
 }
 function letter(r){const d=J();drawLetter(d,r);save(d,"Surat_Komitmen_"+r.nama.replace(/\W+/g,"_")+".pdf")}
-function letters(l){const d=J();l.forEach((r,i)=>{if(i)d.addPage();drawLetter(d,r)});save(d,l.length===1?"Surat_Komitmen_"+l[0].nama.replace(/\W+/g,"_")+".pdf":"Surat_Komitmen_"+l.length+"_karyawan.pdf")}
 function report(list){const d=J();d.setFont("helvetica","bold").setFontSize(15);d.text("Laporan Komitmen Karyawan",14,18);
  d.setFont("helvetica","normal").setFontSize(9).setTextColor(100);d.text("Dicetak "+fd(new Date().toLocaleDateString("en-GB"))+" · "+list.length+" komitmen",14,24);d.setTextColor(0);
  let y=34;const cx=[14,40,64,80,118,160,175],hd=["Tanggal","Nama","Dept","Jenis komitmen","Kendala","Target","Tenggat"],wd=[24,22,14,38,40,13,22];
@@ -212,18 +201,19 @@ function report(list){const d=J();d.setFont("helvetica","bold").setFontSize(15);
  Object.keys(m).sort().forEach(k=>{const h=7;if(y+h>285){d.addPage();y=20}
   d.setFont("helvetica","bold");d.text(ml(k)+": "+m[k]+" pernyataan",14,y);y+=h});
  save(d,"Laporan_Komitmen_Karyawan.pdf")}
-/* Pilih data */
-const boxes=()=>[...document.querySelectorAll("#pl input")];
-function cnt(){const n=boxes().filter(b=>b.checked).length;$("pc").textContent=n+" dari "+rows.length+" dipilih";$("pGo").disabled=!n}
-function openPick(){const pl=$("pl");pl.replaceChildren();
- rows.forEach((r,i)=>{const lb=el("label"),cb=el("input");cb.type="checkbox";cb.value=i;cb.checked=view.includes(r);cb.onchange=cnt;
-  const s=el("span",r.nama+" — "+r.jabatan+" ("+r.dept+")");s.append(el("small",(r.jenis||"-")+" · tenggat "+fd(r.tenggat)));lb.append(cb,s);pl.append(lb)});
- $("pick").style.display="block";cnt();$("pick").scrollIntoView({behavior:"smooth",block:"nearest"})}
-function setAll(f){boxes().forEach(b=>b.checked=f(rows[+b.value]));cnt()}
-$("pAll").onclick=()=>setAll(()=>true);$("pNone").onclick=()=>setAll(()=>false);$("pFil").onclick=()=>setAll(r=>view.includes(r));
-$("pX").onclick=()=>{$("pick").style.display="none"};
-$("pGo").onclick=()=>{const l=boxes().filter(b=>b.checked).map(b=>rows[+b.value]);if(!l.length)return;
- document.querySelector('input[name=fmt]:checked').value==="srt"?letters(l):report(l)};
+const SHEET="1xIKQCsNmKx7TbOBn5IjvxvMCrwA4H4Lyn1isW6CRZ4c";
+function csv(t){const o=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const h=t[i];
+ if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}
+ else if(h=='"')q=true;else if(h==","){r.push(c);c=""}
+ else if(h=="\n"||h=="\r"){if(h=="\r"&&t[i+1]=="\n")i++;r.push(c);c="";o.push(r);r=[]}else c+=h}
+ if(c||r.length){r.push(c);o.push(r)}return o}
+function setRows(a){rows=a.map(x=>Object.fromEntries(K.map((k,i)=>[k,(x[i]||"").trim()])));fill($("sD"),"dept","");render()}
+async function sync(){const st=$("sync"),b="https://docs.google.com/spreadsheets/d/"+SHEET,n=Date.now();st.textContent="Menyinkronkan dengan Google Sheets\u2026";
+ for(const u of [b+"/gviz/tq?tqx=out:csv&headers=1&t="+n,b+"/export?format=csv&t="+n]){
+  try{const res=await fetch(u,{cache:"no-store"});if(!res.ok)continue;const t=await res.text();if(/<html/i.test(t.slice(0,300)))continue;
+   const a=csv(t);a.shift();const d=a.filter(x=>pd(x[0]));setRows(d);
+   st.textContent="Terhubung ke Google Sheets \u00b7 diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+" \u00b7 "+d.length+" respons";return}catch(e){}}
+ st.textContent=typeof claude!=="undefined"?"Sinkron otomatis hanya aktif di berkas index.html yang dibuka di luar Claude. Di halaman ini gunakan Impor Data.":"Gagal terhubung ke Google Sheets. Pastikan spreadsheet dibagikan untuk siapa saja yang memiliki link dan perangkat terhubung internet."}
 /* Import */
 function imp(){const t=$("ta").value.trim();if(!t)return;
  const rs=t.split(/\r?\n/).map(l=>l.split("\t")).filter(a=>a.some(x=>x.trim()));
@@ -235,9 +225,10 @@ $("sY").onchange=()=>{fill($("sD"),"dept","");if($("sD").selectedIndex<0)$("sD")
 $("q").oninput=render;
 
 $("sD").onchange=render;$("sJ").onchange=render;$("sK").onchange=render;$("sO").onchange=render;$("bRst").onclick=()=>{["sY","sD","sK","sJ"].forEach(i=>$(i).value="");$("q").value="";$("sO").value="baru";fill($("sD"),"dept","");render()};
-$("bPdf").onclick=openPick;$("bImp").onclick=()=>{const e=$("imp");e.style.display=e.style.display==="none"?"block":"none"};
+$("bPdf").onclick=()=>report(view);$("bImp").onclick=()=>{const e=$("imp");e.style.display=e.style.display==="none"?"block":"none"};
 $("bGo").onclick=imp;$("bRs").onclick=()=>{rows=SEED.map(a=>Object.fromEntries(K.map((k,i)=>[k,a[i]])));fill($("sD"),"dept","Semua departemen");fill($("sJ"),"jenis","Semua jenis");render()};
 fill($("sD"),"dept","Semua departemen");fill($("sJ"),"jenis","Semua jenis");render();
+$("bSync").onclick=sync;sync();if(typeof claude==="undefined")setInterval(sync,60000);
 </script>
 </body>
 </html>
