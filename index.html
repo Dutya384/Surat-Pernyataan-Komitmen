@@ -188,11 +188,11 @@ function drawLetter(d,r){d.setFont("helvetica","bold").setFontSize(15);d.text("S
  d.setFont("helvetica","normal").setFontSize(10).setTextColor(100);d.text("Dibuat pada tanggal "+fd(r.waktu.split(" ")[0]),105,31,{align:"center"});d.setTextColor(0);
  d.setFontSize(10.5);let y=44;d.text("Saya yang bertanda tangan di bawah ini:",23,y);y+=8;
  [["Nama / NIK",r.nama],["Jabatan",r.jabatan],["Departemen",r.dept]].forEach(([a,b])=>{d.setFont("helvetica","bold");d.text(a,23,y);d.setFont("helvetica","normal");d.text(": "+b,60,y);y+=6.5});
- y+=3;y=wrap(d,"Dengan ini menyatakan dengan sebenar-benarnya hal-hal sebagai berikut:",23,y,164,5.5)+2;
- const lc=s=>s?s.charAt(0).toLowerCase()+s.slice(1):"-";
- ["Bahwa saya mengakui kondisi berikut: "+lc(r.jenis)+", yaitu "+lc(r.kondisi)+".","Bahwa kendala yang menyebabkan hal tersebut adalah "+lc(r.kendala)+".","Bahwa untuk memperbaiki pencapaian tersebut, langkah yang saya lakukan adalah "+lc(r.langkah)+".","Bahwa saya berkomitmen untuk mencapai target sebesar "+(r.target||"-")+" paling lambat pada tanggal "+fd(r.tenggat)+"."].forEach((t,i)=>{d.text((i+1)+".",23,y);y=wrap(d,t,29,y,158,5.5)+2});
- y+=8;y=wrap(d,"Saya berjanji akan melaksanakan komitmen tersebut secara konsisten dan bertanggung jawab. Apabila komitmen ini tidak terpenuhi, saya bersedia menerima evaluasi, pembinaan, dan tindak lanjut sesuai ketentuan perusahaan.",23,y,164,5.5)+3;
- y=wrap(d,"Demikian surat pernyataan ini saya buat tanpa paksaan dari pihak mana pun.",23,y,164,5.5)+8;
+ y+=3;const lc=s=>s?s.trim().replace(/[.\s]+$/,"").replace(/^./,c=>c.toLowerCase()):"-";
+ const ps=['Melalui surat ini, saya menyatakan bahwa saya termasuk dalam kategori '+lc(r.jenis)+'. Adapun kondisi yang melatarbelakanginya ialah '+lc(r.kondisi)+', yang dipengaruhi oleh '+lc(r.kendala)+'.',
+ 'Menyadari hal tersebut, saya bertekad memperbaikinya dengan '+lc(r.langkah)+'. Saya berkomitmen untuk mencapai target sebesar '+(r.target||"-")+' paling lambat pada tanggal '+fd(r.tenggat)+', dan akan menjalankannya dengan penuh konsistensi dan tanggung jawab.',
+ 'Apabila di kemudian hari komitmen ini tidak terpenuhi, saya bersedia menerima evaluasi, pembinaan, dan tindak lanjut sesuai ketentuan perusahaan. Demikian surat pernyataan ini saya buat dengan sebenar-benarnya tanpa paksaan dari pihak mana pun.'];
+ ps.forEach(t=>{y=wrap(d,t,23,y,164,6)+3});y+=5;
  d.text("Tempat, ......................., "+fd(r.waktu.split(" ")[0]),187,y,{align:"right"});y+=8;
  d.text("Yang membuat pernyataan,",55,y,{align:"center"});d.text("Mengetahui, Atasan Langsung",145,y,{align:"center"});
  y+=28;d.setFont("helvetica","bold");d.text(r.nama,55,y,{align:"center"});d.text("(............................)",145,y,{align:"center"});
