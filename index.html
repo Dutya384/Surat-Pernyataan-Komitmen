@@ -76,6 +76,8 @@ th{background:transparent;text-transform:uppercase;letter-spacing:.05em;font-siz
 .dn{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.lg{flex:1;min-width:130px}
 .li{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:12px;margin:5px 0}
 .li i{width:10px;height:10px;border-radius:50%}.li u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li span{color:var(--mut)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px}tr.sel{background:var(--ac2)}
+.ib{display:inline-flex;align-items:center;gap:6px}
 .btn{font:inherit;display:inline-block;padding:7px 12px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:var(--bg);text-decoration:none;font-weight:500}.btn:hover{filter:brightness(.96)}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px;padding:12px 14px}
 .bar label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
@@ -117,6 +119,7 @@ th{background:transparent;text-transform:uppercase;letter-spacing:.05em;font-siz
   <div style="margin-top:6px"><button class="p" id="bGo">Terapkan</button> <button id="bRs">Kembalikan data awal</button></div>
  </div>
 </div>
+<div id="pv" class="np" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);align-items:flex-start;justify-content:center;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px))"><div style="width:min(780px,100%)"><div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px"><button class="p ib" id="pvd"></button><button id="pvx">Tutup</button></div><div id="pvb"></div></div></div>
 <script>
 const SEED=[["14/12/2026 10:32:58","tes","Advisor","Tidak mencapai target Proteksi","tidak mencapai target mingguan","libur 3 hari","suggest yang konsisten","12","31/12/2026"]];
 const K=["waktu","nama","jabatan","jenis","kondisi","kendala","langkah","target","tenggat","alamat","site"];
@@ -158,13 +161,15 @@ function render(){filt();
   [i+1,fd(r.waktu.split(" ")[0]),r.nama,r.jabatan,bu(r)].forEach(v=>tr.append(el("td",v)));
   const tj=el("td");tj.append(el("span",r.jenis,"tag"));tr.append(tj,el("td",r.target),el("td",fd(r.tenggat)));
   
-  tr.onclick=()=>detail(r);tb.append(tr)});
+  tr.onclick=()=>detail(r,tr);tb.append(tr)});
  if(!view.length){const tr=el("tr"),td=el("td","Tidak ada data yang cocok");td.colSpan=8;tr.append(td);tb.append(tr)}
- $("dt").style.display="none"}
+ closeDt()}
 function st(s){const d=pd(s);if(!d)return "-";const t=new Date();t.setHours(0,0,0,0);const n=Math.round((d-t)/864e5);return n<0?"Lewat tenggat "+(-n)+" hari":n===0?"Jatuh tempo hari ini":"Tersisa "+n+" hari lagi"}
-function detail(r){const d=$("dt");d.replaceChildren(el("b",r.nama+" — "+r.jabatan));const dl=el("dl");
+let SEL=null;
+function closeDt(){$("dt").style.display="none";SEL=null;document.querySelectorAll("tr.sel").forEach(t=>t.classList.remove("sel"))}
+function detail(r,tr){if(SEL===r){closeDt();return}closeDt();SEL=r;if(tr)tr.classList.add("sel");const d=$("dt"),hd=el("div",null,"dh"),x=el("button","Tutup \u2715");x.onclick=closeDt;hd.append(el("b",r.nama+" \u2014 "+r.jabatan),x);d.replaceChildren(hd);const dl=el("dl");
  [["Nama Site / BU",bu(r)],["Alamat",r.alamat],["Jenis komitmen",r.jenis],["Kondisi / pencapaian",r.kondisi],["Kendala",r.kendala],["Langkah perbaikan",r.langkah],["Target",r.target],["Tenggat",fd(r.tenggat)],["Status tenggat",st(r.tenggat)]].forEach(([a,b])=>dl.append(el("dt",a),el("dd",b||"-")));
- const b=el("button","Unduh Surat Pernyataan (PDF)","p np");b.onclick=()=>letter(r);d.append(dl,b);d.style.display="block";d.scrollIntoView({behavior:"smooth",block:"nearest"})}
+ const bw=el("div",null,"np"),ib=(v,t,fn,pp)=>{const b=el("button",null,pp?"p ib":"ib");b.innerHTML=v+"<span>"+t+"</span>";b.title=t;b.setAttribute("aria-label",t);b.onclick=fn;return b};bw.style.cssText="display:flex;gap:8px";bw.append(ib(EYE,"Lihat surat",()=>preview(r)),ib(DLI,"Unduh PDF",()=>letter(r),1));d.append(dl,bw);d.style.display="block";d.scrollIntoView({behavior:"smooth",block:"nearest"})}
 function mk(r){const d=pd(r.waktu);return d?d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"):""}
 function ml(k){return BL[+k.slice(5)]+" "+k.slice(0,4)}
 function mbars(){const m={};view.forEach(r=>{const k=mk(r);if(k)m[k]=(m[k]||0)+1});donut($("chD"),Object.keys(m).sort().map(k=>[ml(k),m[k]]))}
@@ -208,6 +213,25 @@ function drawLetter(d,r){if(!d.getFontList().Caveat){d.addFileToVFS("Caveat.ttf"
  F(7.5);T("Dibuat oleh,",81.1,611.3);const nm=(r.nama||"").split(/\s*[\/|]\s*|\s+[-\u2013]\s+/).map(x=>x.trim()).filter(x=>x&&!/^[\d\s]+$/.test(x)).join(" ").replace(/^\d+\s+|\s+\d+$/g,"");
  if(nm){H(13);T("( "+nm+" )",81.1,664.5)}else{F(7.6);T("(_______________)",81.1,664.5)}
 }
+const LOGOIMG=new Image();let AS=null;
+const EYE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',DLI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>';
+function cvDoc(){const K=5,c=document.createElement("canvas");c.width=210*K;c.height=297*K;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#000";x.strokeStyle="#000";
+ let fam="H",bd=false,sz=10;const ap=()=>{x.font=(bd?"bold ":"")+(sz*.352778*K)+"px "+(fam==="C"?'Caveat,"Segoe Script","Bradley Hand",cursive':'Helvetica,Arial,sans-serif')};
+ const g=v=>`rgb(${v[0]},${v.length>1?v[1]:v[0]},${v.length>1?v[2]:v[0]})`;
+ const d={canvas:c,getFontList:()=>({Caveat:1}),addFileToVFS(){},addFont(){},
+  setFont(n,t){fam=n==="Caveat"?"C":"H";bd=t==="bold";ap();return d},setFontSize(z){sz=z;ap();return d},
+  setTextColor(...v){x.fillStyle=g(v);return d},setDrawColor(...v){x.strokeStyle=g(v);return d},
+  setLineWidth(w){x.lineWidth=w*K;return d},setLineDashPattern(a){x.setLineDash(a.map(v=>v*K));return d},
+  line(a,b,e,h){x.beginPath();x.moveTo(a*K,b*K);x.lineTo(e*K,h*K);x.stroke()},rect(a,b,w,h){x.strokeRect(a*K,b*K,w*K,h*K)},
+  text(t,a,b,o){x.textAlign=o&&o.align==="center"?"center":"left";x.fillText(t,a*K,b*K)},
+  splitTextToSize(t,w){ap();const o=[];let l="";t.split(/\s+/).forEach(q=>{const u=l?l+" "+q:q;if(x.measureText(u).width>w*K&&l){o.push(l);l=q}else l=u});if(l)o.push(l);return o},
+  addImage(a,f,px,py,w,h){if(LOGOIMG.naturalWidth||LOGOIMG.width)x.drawImage(LOGOIMG,px*K,py*K,w*K,h*K)}};
+ return d}
+function assets(){return AS||(AS=(async()=>{try{const ff=new FontFace("Caveat","url(data:font/ttf;base64,"+HAND+")");await ff.load();document.fonts.add(ff)}catch(e){}
+ try{LOGOIMG.src=LOGO;await LOGOIMG.decode()}catch(e){}})())}
+async function preview(r){const m=$("pv"),b=$("pvb");b.replaceChildren(el("div","Menyiapkan pratinjau\u2026","m"));m.style.display="flex";
+ try{await assets();const d=cvDoc();drawLetter(d,r);d.canvas.style.cssText="width:100%;height:auto;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.3)";b.replaceChildren(d.canvas);$("pvd").onclick=()=>letter(r)}
+ catch(e){b.replaceChildren(el("div","Pratinjau gagal: "+(e&&e.message||""),"m"))}}
 function letter(r){const d=J();drawLetter(d,r);save(d,"Surat_Komitmen_"+r.nama.replace(/\W+/g,"_")+".pdf")}
 function report(list){const d=J();d.setFont("helvetica","bold").setFontSize(15);d.text("Laporan Komitmen Karyawan",14,18);
  d.setFont("helvetica","normal").setFontSize(9).setTextColor(100);d.text("Dicetak "+fd(new Date().toLocaleDateString("en-GB"))+" · "+list.length+" komitmen",14,24);d.setTextColor(0);
@@ -261,6 +285,7 @@ $("bPdf").onclick=()=>report(view);$("bImp").onclick=()=>{const e=$("imp");e.sty
 $("bGo").onclick=imp;$("bRs").onclick=()=>{rows=SEED.map(a=>Object.fromEntries(K.map((k,i)=>[k,a[i]])));fill($("sD"),"dept","Semua departemen");fill($("sJ"),"jenis","Semua jenis");render()};
 fill($("sD"),"dept","Semua departemen");fill($("sJ"),"jenis","Semua jenis");render();
 $("bSync").onclick=sync;sync();setInterval(sync,60000);
+$("pvd").innerHTML=DLI+"<span>Unduh PDF</span>";$("pvx").onclick=()=>{$("pv").style.display="none"};$("pv").onclick=e=>{if(e.target===$("pv"))$("pv").style.display="none"};addEventListener("keydown",e=>{if(e.key==="Escape"){if($("pv").style.display!=="none")$("pv").style.display="none";else closeDt()}});
 </script>
 </body>
 </html>
