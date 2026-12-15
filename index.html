@@ -129,6 +129,7 @@ let rows=SEED.map(a=>Object.fromEntries(K.map((k,i)=>[k,(a[i]||"").trim()])));
 let view=[];
 const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):s;
 const bu=r=>r.site||"";
+const tc=t=>(t||"").replace(/[^\s\/|]+/g,w=>{const l=w.replace(/[^A-Za-z]/g,"");return l&&(l===l.toUpperCase()||l===l.toLowerCase())?w.toLowerCase().replace(/(^|[-'.\u2019])([a-z])/g,(m,a,b)=>a+b.toUpperCase()):w});
 function pd(s){const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s||"");return m?new Date(+m[3],+m[2]-1,+m[1]):null}
 function fd(s){const d=pd(s);return d?d.getDate()+" "+BL[d.getMonth()+1]+" "+d.getFullYear():(s||"-")}
 function el(t,txt,cls){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
@@ -195,7 +196,7 @@ function drawLetter(d,r){if(!d.getFontList().Caveat){d.addFileToVFS("Caveat.ttf"
  const cb=[["Aspirasi Hidup Indonesia","Foods Beverages Indonesia","Home Center Indonesia"],["Kawan Lama Internusa","Kawan Lama Sejahtera","Krisbow Indonesia"],["Office Solutions","Toys Games Indonesia","Others: ............................"]],cx=[185,308.9,416],tx=[198.7,318.6,432.2];
  d.setLineWidth(f(.45));F(7);cb.forEach((c,i)=>c.forEach((t,j)=>{d.rect(f(cx[i]),f(88.4+9.3*j),f(6.3),f(6.3));T(t,tx[i],93.6+9.3*j)}));d.setLineWidth(f(.6));
  F(7.6);T("Yang bertanda tangan di bawah ini :",81.1,133.5);
- [["NIK dan Nama",146.2,r.nama],["Alamat",159,""],["Jabatan",184.4,r.jabatan],["Nama Site/BU",197.1,bu(r)]].forEach(([a,y,v])=>{T(a,81.1,y);T(":",155.8,y);if(v){H(11);T(v,166,y-.3);F(7.6)}});
+ [["NIK dan Nama",146.2,tc(r.nama)],["Alamat",159,""],["Jabatan",184.4,r.jabatan],["Nama Site/BU",197.1,bu(r)]].forEach(([a,y,v])=>{T(a,81.1,y);T(":",155.8,y);if(v){H(11);T(v,166,y-.3);F(7.6)}});
  [147.8,160.6,173.3,186,198.8].forEach(y=>dot(165,538,y));
  H(11);d.splitTextToSize(r.alamat||"",f(370)).slice(0,2).forEach((x,i)=>{H(11);T(x,166,158.7+i*12.7)});F(7.6);
  T("Menerangkan bahwa",81.1,222.8);T(":",152.2,222.8);
@@ -211,7 +212,7 @@ function drawLetter(d,r){if(!d.getFontList().Caveat){d.addFileToVFS("Caveat.ttf"
  H(sz);let y=244;ls.forEach(l=>{l.forEach(x=>{T(x,81.1,y);y+=sz*1.35});y+=9});
  H(11);T("Tasikmalaya, "+fd(r.waktu.split(" ")[0]),81.1,591.6);
  F(7.5);T("Dibuat oleh,",81.1,611.3);const nm=(r.nama||"").split(/\s*[\/|]\s*|\s+[-\u2013]\s+/).map(x=>x.trim()).filter(x=>x&&!/^[\d\s]+$/.test(x)).join(" ").replace(/^\d+\s+|\s+\d+$/g,"");
- if(nm){H(13);T("( "+nm+" )",81.1,664.5)}else{F(7.6);T("(_______________)",81.1,664.5)}
+ if(nm){H(13);T("( "+tc(nm)+" )",81.1,664.5)}else{F(7.6);T("(_______________)",81.1,664.5)}
 }
 const LOGOIMG=new Image();let AS=null;
 const EYE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',DLI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>';
